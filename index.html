@@ -3,16 +3,342 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hermes Gmail Personal</title>
+  <title>Jorge Correa · Arquitectura de software</title>
+  <meta name="description" content="Arquitecto de software: plataformas cloud-native en Azure, microservicios en TypeScript, integraciones empresariales y sistemas con agentes de IA.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.6; color: #222; background: #fff; }
-    @media (prefers-color-scheme: dark) { body { color: #ddd; background: #111; } a { color: #8ab4f8; } }
+    :root {
+      --bg: #f6f7f9;
+      --bg-elev: #ffffff;
+      --ink: #0f1419;
+      --ink-soft: #4a5561;
+      --ink-faint: #7b8691;
+      --line: #e3e7ec;
+      --accent: #2f6bff;
+      --accent-2: #00a396;
+      --accent-soft: rgba(47, 107, 255, 0.08);
+      --grid: rgba(15, 20, 25, 0.045);
+      --shadow: 0 1px 2px rgba(15, 20, 25, .04), 0 8px 24px rgba(15, 20, 25, .06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b0e13;
+        --bg-elev: #121720;
+        --ink: #e8edf3;
+        --ink-soft: #a3aebb;
+        --ink-faint: #6f7b88;
+        --line: #1f2733;
+        --accent: #6c9bff;
+        --accent-2: #2fd6c6;
+        --accent-soft: rgba(108, 155, 255, 0.10);
+        --grid: rgba(232, 237, 243, 0.035);
+        --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .35);
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b0e13; --bg-elev: #121720; --ink: #e8edf3; --ink-soft: #a3aebb; --ink-faint: #6f7b88;
+      --line: #1f2733; --accent: #6c9bff; --accent-2: #2fd6c6; --accent-soft: rgba(108,155,255,.10);
+      --grid: rgba(232,237,243,.035); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 32px rgba(0,0,0,.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 17px/1.65 Inter, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    a { color: inherit; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+    h1, h2, h3 { font-family: "Space Grotesk", Inter, sans-serif; letter-spacing: -0.02em; line-height: 1.15; }
+
+    nav { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--line); }
+    nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { font-family: "Space Grotesk", sans-serif; font-weight: 700; text-decoration: none; display: flex; align-items: center; gap: 10px; }
+    .brand .dot { width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+    .links { display: flex; gap: 28px; font-size: 15px; }
+    .links a { text-decoration: none; color: var(--ink-soft); transition: color .15s; }
+    .links a:hover { color: var(--ink); }
+
+    header.hero { padding: 104px 0 88px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--accent); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); padding: 6px 12px; border-radius: 999px; margin-bottom: 28px; }
+    .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-2) 25%, transparent); }
+    .hero h1 { font-size: clamp(40px, 7vw, 76px); font-weight: 700; max-width: 14ch; }
+    .hero h1 .grad { background: linear-gradient(100deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero p.lead { margin-top: 28px; font-size: clamp(18px, 2.2vw, 21px); color: var(--ink-soft); max-width: 60ch; }
+    .cta { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 14px; }
+    .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 10px; font-weight: 600; font-size: 15px; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+    .btn.primary { background: var(--ink); color: var(--bg); }
+    .btn.primary:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+    .btn.ghost { border: 1px solid var(--line); background: var(--bg-elev); }
+    .btn.ghost:hover { border-color: var(--ink-faint); }
+
+    .stats { margin-top: 72px; display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 16px; background: var(--bg-elev); box-shadow: var(--shadow); overflow: hidden; }
+    .stat { padding: 24px 26px; border-right: 1px solid var(--line); }
+    .stat:last-child { border-right: 0; }
+    .stat b { display: block; font-family: "Space Grotesk", sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+    .stat span { font-size: 14px; color: var(--ink-soft); }
+
+    section { padding: 88px 0; border-top: 1px solid var(--line); }
+    .sec-head { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; align-items: end; margin-bottom: 48px; }
+    .kicker { font-size: 13px; color: var(--accent); margin-bottom: 14px; }
+    .sec-head h2 { font-size: clamp(30px, 4vw, 44px); font-weight: 700; }
+    .sec-head p { color: var(--ink-soft); }
+
+    .grid { display: grid; gap: 20px; }
+    .grid.c3 { grid-template-columns: repeat(3, 1fr); }
+    .card { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 16px; padding: 28px; transition: transform .2s, border-color .2s, box-shadow .2s; }
+    .card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); box-shadow: var(--shadow); }
+    .card .ico { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 20px; }
+    .card .ico svg { width: 20px; height: 20px; }
+    .card h3 { font-size: 20px; font-weight: 600; margin-bottom: 10px; }
+    .card p { color: var(--ink-soft); font-size: 15.5px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+    .tag { font-family: "JetBrains Mono", monospace; font-size: 12px; padding: 4px 9px; border-radius: 6px; border: 1px solid var(--line); color: var(--ink-soft); background: var(--bg); }
+
+    .patterns { display: grid; grid-template-columns: repeat(2, 1fr); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--bg-elev); }
+    .pattern { padding: 26px 28px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 44px 1fr; gap: 16px; }
+    .pattern:nth-child(odd) { border-right: 1px solid var(--line); }
+    .pattern:nth-last-child(-n+2) { border-bottom: 0; }
+    .pattern .n { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--accent); padding-top: 3px; }
+    .pattern h3 { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+    .pattern p { font-size: 15px; color: var(--ink-soft); }
+
+    .stack { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .stack .card h3 { font-size: 13px; font-family: "JetBrains Mono", monospace; font-weight: 500; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 14px; }
+    .stack .tags { margin-top: 0; }
+    .stack .tag { font-size: 13px; }
+
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; counter-reset: s; }
+    .step { position: relative; padding-top: 22px; border-top: 2px solid var(--line); }
+    .step::before { counter-increment: s; content: "0" counter(s); position: absolute; top: -13px; left: 0; background: var(--bg); padding-right: 10px; font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--accent); }
+    .step h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+    .step p { font-size: 15px; color: var(--ink-soft); }
+
+    .sectors { display: flex; flex-wrap: wrap; gap: 12px; }
+    .sector { padding: 12px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-elev); font-weight: 500; font-size: 15px; }
+
+    .contact { text-align: center; padding: 104px 0; }
+    .contact h2 { font-size: clamp(32px, 5vw, 52px); font-weight: 700; max-width: 18ch; margin: 0 auto; }
+    .contact p { margin: 20px auto 0; color: var(--ink-soft); max-width: 52ch; }
+    .contact .cta { justify-content: center; }
+
+    footer { border-top: 1px solid var(--line); padding: 28px 0; font-size: 14px; color: var(--ink-faint); }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    footer a { color: var(--ink-faint); }
+
+    @media (max-width: 900px) {
+      .links { display: none; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .stat:nth-child(2) { border-right: 0; }
+      .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .sec-head { grid-template-columns: 1fr; gap: 16px; }
+      .grid.c3, .stack { grid-template-columns: 1fr 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; row-gap: 40px; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      header.hero { padding: 72px 0 64px; }
+      .grid.c3, .stack, .patterns, .steps { grid-template-columns: 1fr; }
+      .pattern:nth-child(odd) { border-right: 0; }
+      .pattern:nth-last-child(2) { border-bottom: 1px solid var(--line); }
+      section { padding: 64px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 <body>
-  <h1>Hermes Gmail Personal</h1>
-  <p>Integración de uso privado entre el asistente personal Hermes y la cuenta de Google de su propietario.</p>
-  <p>No es un servicio público: no admite registros ni usuarios externos.</p>
-  <p><a href="privacy.html">Política de privacidad</a> · Contacto: <a href="https://github.com/jorgemcorreac">github.com/jorgemcorreac</a></p>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><span class="dot"></span>Jorge Correa</a>
+    <div class="links">
+      <a href="#servicios">Servicios</a>
+      <a href="#arquitectura">Arquitectura</a>
+      <a href="#stack">Stack</a>
+      <a href="#proceso">Proceso</a>
+      <a href="#contacto">Contacto</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow mono">Arquitecto de software · Cloud · IA aplicada</div>
+    <h1>Diseño sistemas que <span class="grad">escalan</span> y se pueden mantener.</h1>
+    <p class="lead">Plataformas cloud-native en Azure, microservicios en TypeScript, integraciones empresariales y agentes de IA en producción. Desde la decisión de arquitectura hasta el pipeline que la despliega.</p>
+    <div class="cta">
+      <a class="btn primary" href="#contacto">Hablemos de tu proyecto →</a>
+      <a class="btn ghost" href="#arquitectura">Cómo diseño</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>10+</b><span>años construyendo software</span></div>
+      <div class="stat"><b>End-to-end</b><span>de la arquitectura al despliegue</span></div>
+      <div class="stat"><b>IaC</b><span>infraestructura versionada y repetible</span></div>
+      <div class="stat"><b>OTel</b><span>observabilidad desde el día uno</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="servicios">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="kicker mono">// servicios</div>
+        <h2>Lo que hago</h2>
+      </div>
+      <p>Acompaño a equipos y empresas en las decisiones técnicas que más pesan: cómo se divide el sistema, cómo se integra con lo que ya existe y cómo se opera con confianza.</p>
+    </div>
+    <div class="grid c3">
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg></div>
+        <h3>Arquitectura de plataformas</h3>
+        <p>Diseño de sistemas distribuidos: límites de dominio, microservicios, API gateway y contratos claros entre equipos. Decisiones documentadas y justificadas.</p>
+        <div class="tags"><span class="tag">Microservicios</span><span class="tag">DDD</span><span class="tag">ADRs</span></div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-8.97A6 6 0 0 1 18 8.5a4 4 0 0 1-1 9.5H7z"/></svg></div>
+        <h3>Cloud-native en Azure</h3>
+        <p>Infraestructura como código con Bicep y Terraform, serverless y contenedores, mensajería asíncrona y despliegues automatizados por entorno.</p>
+        <div class="tags"><span class="tag">Bicep</span><span class="tag">Functions</span><span class="tag">Service Bus</span></div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></div>
+        <h3>Agentes e IA aplicada</h3>
+        <p>Flujos con agentes sobre LangGraph, con memoria persistente, trazabilidad de cada paso y evaluación. IA que resuelve procesos reales, no demos.</p>
+        <div class="tags"><span class="tag">LangGraph</span><span class="tag">Langfuse</span><span class="tag">Agentes</span></div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1 1"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1-1"/></svg></div>
+        <h3>Integraciones empresariales</h3>
+        <p>Conecto CRM, mensajería, pagos y sistemas heredados mediante adaptadores desacoplados, colas y sincronización fiable, sin atar el dominio al proveedor.</p>
+        <div class="tags"><span class="tag">Salesforce</span><span class="tag">Twilio</span><span class="tag">Adapters</span></div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
+        <h3>Producto web de extremo a extremo</h3>
+        <p>Frontends rápidos y accesibles con Next.js y Astro, sistemas de diseño documentados en Storybook y rendimiento vigilado en cada cambio.</p>
+        <div class="tags"><span class="tag">Next.js</span><span class="tag">Astro</span><span class="tag">Design systems</span></div>
+      </div>
+      <div class="card">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3>Calidad y entrega continua</h3>
+        <p>Pipelines de CI/CD, pruebas de extremo a extremo, testing por mutación y basado en propiedades. Entregar a menudo sin miedo a romper.</p>
+        <div class="tags"><span class="tag">GitHub Actions</span><span class="tag">Playwright</span><span class="tag">Stryker</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="arquitectura">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="kicker mono">// patrones</div>
+        <h2>Cómo diseño</h2>
+      </div>
+      <p>No hay arquitectura buena en abstracto, solo buena para un contexto. Estos son los patrones a los que recurro cuando el problema los pide.</p>
+    </div>
+    <div class="patterns">
+      <div class="pattern"><span class="n">01</span><div><h3>Clean Architecture y puertos/adaptadores</h3><p>El dominio en el centro, las integraciones en los bordes. Cambiar de proveedor no obliga a reescribir el negocio.</p></div></div>
+      <div class="pattern"><span class="n">02</span><div><h3>Monorepos con Turborepo</h3><p>Apps y paquetes compartidos (dominio, tipos, UI, observabilidad) en un solo repositorio con builds incrementales.</p></div></div>
+      <div class="pattern"><span class="n">03</span><div><h3>Contratos primero</h3><p>Esquemas tipados con TypeBox y Zod, OpenAPI y GraphQL generados desde el código. El contrato es la fuente de verdad.</p></div></div>
+      <div class="pattern"><span class="n">04</span><div><h3>Orientado a eventos</h3><p>Colas, workers y orquestación duradera para procesos largos, reintentos y picos de carga sin perder mensajes.</p></div></div>
+      <div class="pattern"><span class="n">05</span><div><h3>API gateway y sidecars</h3><p>Un punto de entrada único y servicios que delegan en Dapr el estado, la mensajería y la resiliencia.</p></div></div>
+      <div class="pattern"><span class="n">06</span><div><h3>Micro-frontends</h3><p>Module Federation para que varios equipos publiquen partes de la misma experiencia de forma independiente.</p></div></div>
+      <div class="pattern"><span class="n">07</span><div><h3>Observabilidad nativa</h3><p>OpenTelemetry de extremo a extremo, del navegador al backend y a los agentes de IA, con trazas, métricas y logs estructurados.</p></div></div>
+      <div class="pattern"><span class="n">08</span><div><h3>Desarrollo asistido por agentes</h3><p>Repositorios preparados para trabajar con agentes de código: guías, skills y controles de calidad automáticos que mantienen el estándar.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="stack">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="kicker mono">// stack</div>
+        <h2>Herramientas del día a día</h2>
+      </div>
+      <p>Elijo la herramienta según el problema, pero este es el terreno donde tengo más horas de vuelo.</p>
+    </div>
+    <div class="stack">
+      <div class="card"><h3>Lenguajes</h3><div class="tags"><span class="tag">TypeScript</span><span class="tag">C# / .NET</span><span class="tag">Python</span><span class="tag">Apex</span></div></div>
+      <div class="card"><h3>Backend</h3><div class="tags"><span class="tag">NestJS</span><span class="tag">Fastify</span><span class="tag">ASP.NET</span><span class="tag">GraphQL</span><span class="tag">Dapr</span><span class="tag">SignalR</span></div></div>
+      <div class="card"><h3>Frontend</h3><div class="tags"><span class="tag">React</span><span class="tag">Next.js</span><span class="tag">Astro</span><span class="tag">Tailwind</span><span class="tag">Storybook</span><span class="tag">GSAP</span></div></div>
+      <div class="card"><h3>Cloud e infraestructura</h3><div class="tags"><span class="tag">Azure</span><span class="tag">Bicep</span><span class="tag">Terraform</span><span class="tag">Docker</span><span class="tag">Front Door</span><span class="tag">Vercel</span><span class="tag">Cloudflare</span></div></div>
+      <div class="card"><h3>Datos y mensajería</h3><div class="tags"><span class="tag">MongoDB</span><span class="tag">Redis</span><span class="tag">Service Bus</span><span class="tag">Durable Functions</span><span class="tag">Azure Storage</span></div></div>
+      <div class="card"><h3>IA</h3><div class="tags"><span class="tag">LangGraph</span><span class="tag">LangChain</span><span class="tag">Langfuse</span><span class="tag">OpenAI</span><span class="tag">Claude</span></div></div>
+      <div class="card"><h3>Calidad</h3><div class="tags"><span class="tag">Jest</span><span class="tag">Vitest</span><span class="tag">Playwright</span><span class="tag">Stryker</span><span class="tag">fast-check</span><span class="tag">Lighthouse CI</span></div></div>
+      <div class="card"><h3>Observabilidad</h3><div class="tags"><span class="tag">OpenTelemetry</span><span class="tag">App Insights</span><span class="tag">Pino</span><span class="tag">Zipkin</span></div></div>
+      <div class="card"><h3>Entrega</h3><div class="tags"><span class="tag">GitHub Actions</span><span class="tag">Dev Containers</span><span class="tag">Turborepo</span><span class="tag">pnpm</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="proceso">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="kicker mono">// proceso</div>
+        <h2>Cómo trabajo</h2>
+      </div>
+      <p>Pragmático y con los pies en producción. La arquitectura se valida con código que funciona, no con diagramas.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><h3>Entender</h3><p>El negocio, las restricciones y lo que ya existe. Las preguntas correctas antes que las respuestas rápidas.</p></div>
+      <div class="step"><h3>Decidir</h3><p>Alternativas comparadas y decisiones registradas con su porqué, para que el equipo pueda sostenerlas.</p></div>
+      <div class="step"><h3>Construir</h3><p>Un esqueleto que funciona de punta a punta, con infraestructura, pipeline y observabilidad desde el inicio.</p></div>
+      <div class="step"><h3>Transferir</h3><p>Documentación, guías y estándares automatizados para que el equipo avance solo y con confianza.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <div class="kicker mono">// experiencia</div>
+        <h2>Sectores</h2>
+      </div>
+      <p>He llevado estos patrones a dominios muy distintos, cada uno con sus propias exigencias de fiabilidad, cumplimiento y experiencia de usuario.</p>
+    </div>
+    <div class="sectors">
+      <span class="sector">Salud y portales clínicos</span>
+      <span class="sector">CRM y operaciones comerciales</span>
+      <span class="sector">Restauración y delivery</span>
+      <span class="sector">Comercio electrónico</span>
+      <span class="sector">Fintech y trading algorítmico</span>
+      <span class="sector">Comunicaciones: SMS, voz y vídeo</span>
+      <span class="sector">Backoffice y automatización</span>
+    </div>
+  </div>
+</section>
+
+<section id="contacto" class="contact">
+  <div class="wrap">
+    <div class="kicker mono">// contacto</div>
+    <h2>¿Tienes un sistema que diseñar o rescatar?</h2>
+    <p>Cuéntame el problema. Si puedo aportar, lo hablamos; si no, te diré quién puede.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/jorgemcorreac">GitHub · jorgemcorreac</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Jorge Correa</span>
+    <a href="privacy.html">Política de privacidad</a>
+  </div>
+</footer>
+
 </body>
 </html>
